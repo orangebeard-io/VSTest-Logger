@@ -185,7 +185,7 @@ namespace Orangebeard.VSTest.TestLogger
                 _orangebeard.StartTest(new StartTest
                 {
                     TestRunUUID = _orangebeard.TestRunContext().TestRun,
-                    SuiteUUID = _orangebeard.TestRunContext().ActiveSuite(),
+                    SuiteUUID = _suites[className],
                     TestName = testName,
                     TestType = TestType.TEST,
                     Description = testDescription,

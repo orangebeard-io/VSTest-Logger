@@ -7,24 +7,26 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write # push the version bump and create the GitHub release
+      id-token: write # trusted publishing to nuget.org
     steps:
       - name: Add msbuild to PATH
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Bump versions
-        uses: mediatech15/dotnet-bump-version-action@v1.0.2
-        with:
-          version_files: "**/*.csproj"
-          bump: "minor"
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Get Version info
-        uses: naminodarie/get-net-sdk-project-versions-action@v2
-        id: get-version
-        with:
-          proj-path: Orangebeard.VSTest.testlogger.csproj
+      - name: Bump minor version
+        id: version
+        run: |
+          $path = Join-Path $env:GITHUB_WORKSPACE 'Orangebeard.VSTest.testlogger.csproj'
+          $content = [IO.File]::ReadAllText($path)
+          $match = [regex]::Match($content, '<Version>(\d+)\.(\d+)\.(\d+)</Version>')
+          if (-not $match.Success) { throw "No <Version>x.y.z</Version> found in $path" }
+          $version = '{0}.{1}.0' -f $match.Groups[1].Value, ([int]$match.Groups[2].Value + 1)
+          $content = $content -replace '<(Version|AssemblyVersion)>[\d.]+</', "<`$1>$version</"
+          [IO.File]::WriteAllText($path, $content)
+          "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: NuGet PKG Restore
         run: msbuild -t:restore VSTest-logger.sln
@@ -32,41 +34,42 @@ jobs:
       - name: Build
         run: msbuild Orangebeard.VSTest.testlogger.csproj /p:Configuration=Release /p:NoWarn=1591
 
+      # Committed once the build succeeds and before anything is released, so that a version is never used twice
+      - name: Commit version bump
+        id: commit
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Release $env:VERSION [skip ci]" -- Orangebeard.VSTest.testlogger.csproj
+          if ($LASTEXITCODE) { throw 'Could not commit the version bump' }
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
+          if ($LASTEXITCODE) { throw 'Could not push the version bump' }
+          "sha=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
       - name: Archive Release
-        uses: thedoctor0/zip-release@0.7.5
+        uses: thedoctor0/zip-release@0.7.6
         with:
           type: 'zip'
           directory: bin\Release
-          filename: '..\..\release_artifacts.zip'
+          filename: '..\..elease_artifacts.zip'
 
       - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.get-version.outputs.assembly-version }}
-          release_name: Release ${{ steps.get-version.outputs.assembly-version }}
-          draft: false
-          prerelease: false
+          tag_name: ${{ steps.version.outputs.version }}
+          name: Release ${{ steps.version.outputs.version }}
+          target_commitish: ${{ steps.commit.outputs.sha }}
+          files: release_artifacts.zip
+          fail_on_unmatched_files: true
 
-      - name: Upload Release Asset
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Trusted publishing: nuget.org exchanges the OIDC token of this run for an API key that is valid for an hour
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
         with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./release_artifacts.zip
-          asset_name: release_artifacts.zip
-          asset_content_type: application/zip
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to NuGet
-        id: publish_nuget
-        uses: alirezanet/publish-nuget@v3.1.0
-        with:
-          PROJECT_FILE_PATH: Orangebeard.VSTest.testlogger.csproj
-          VERSION_REGEX: ^\s*<Version>(.*)<\/Version>\s*$
-          TAG_COMMIT: false
-          NUGET_KEY: ${{secrets.NUGET_API_KEY}}
-        
+        run: dotnet nuget push bin\Release\*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
