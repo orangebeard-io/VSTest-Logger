@@ -58,7 +58,7 @@ Configuration: orangebeard.json
 ```json
 {
   "endpoint": "https://app.orangebeard.io/my-org",
-  "accessToken": "listener-access-token",
+  "accessToken": "obp_YOUR_TOKEN",
   "project": "projectname",
   "testset": "My Test Suite",
   "description": "A description",
@@ -73,6 +73,8 @@ Configuration: orangebeard.json
 
 
 ```
+
+The access token is a personal access token with the `Listener` scope (`obp_...`). A listener token (UUID) still works, but is deprecated and stops working on 1 April 2027.
 
 Now run your test as you normally do and see the results fly in to Orangebeard!
 
