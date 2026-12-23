@@ -5,6 +5,10 @@ VisualStudioVersion = 16.0.31313.79
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Orangebeard.VSTest.testlogger", "Orangebeard.VSTest.testlogger.csproj", "{9BFFD337-7C87-4DC3-AAAA-35C0CC3B33AE}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{0C88DD14-F956-CE84-757C-A364CCF449FC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orangebeard.VSTest.TestLogger.Tests", "test\Orangebeard.VSTest.TestLogger.Tests\Orangebeard.VSTest.TestLogger.Tests.csproj", "{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,9 +19,16 @@ Global
 		{9BFFD337-7C87-4DC3-AAAA-35C0CC3B33AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9BFFD337-7C87-4DC3-AAAA-35C0CC3B33AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9BFFD337-7C87-4DC3-AAAA-35C0CC3B33AE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4D0692E4-F231-4CDA-B2D6-BE01A6B06D5E} = {0C88DD14-F956-CE84-757C-A364CCF449FC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C1C20D79-E8CA-44AD-AC67-473BED0FADCF}

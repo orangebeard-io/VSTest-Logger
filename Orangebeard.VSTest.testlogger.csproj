@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
     <RootNamespace>Orangebeard.VSTest.TestLogger</RootNamespace>
+    <!-- The tests live in a subfolder of this project -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);test\**</DefaultItemExcludes>
     <Authors>Team Soju</Authors>
     <Company>Orangebeard.io</Company>
     <Description>Logs vstest output to Orangebeard</Description>
@@ -16,7 +18,7 @@
   <ItemGroup>
     <PackageReference Include="NuGet.Frameworks" Version="6.14.3" />
     <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="18.12.0" />
-    <PackageReference Include="Orangebeard.Client" Version="3.3.0" />
+    <PackageReference Include="Orangebeard.Client" Version="3.6.0" />
   </ItemGroup>
 
   <ItemGroup>
